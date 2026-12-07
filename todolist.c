@@ -16,10 +16,11 @@ int main(void) {
     fgets(Form.data, sizeof(Form.data), stdin);
     printf("Qual o motivo do agendamento?\n");
     fgets(Form.motivo, sizeof(Form.motivo), stdin);
-    char info[limite];
+    char info[limite*2];
     sprintf(info, "%s%s", Form.data, Form.motivo);
     FILE* file;
     file = fopen("Agenda.txt", "w");
     fputs(info, file);
+    fclose(file);
     return 0;
 }
