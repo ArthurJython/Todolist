@@ -3,15 +3,22 @@
 #include <stdlib.h>
 #include "todolist.h"
 
+void modo_de_selecao(void) {
+    char input[limite];
+    desenhar(selecao);
+    fgets(input, sizeof(input), stdin);
+}
+
 int main(void) {
     int run = 1;
     int n;
     char entrada[limite];
     char* fim;
+    FILE* file;
     
     while (run) {
         printf("Escolha uma opcao:\n");
-        draw(options); 
+        desenhar(options); 
         fgets(entrada, sizeof(entrada), stdin);
         
         // strtol() lê uma string e mostra se tem números ou não.
@@ -28,10 +35,11 @@ int main(void) {
                 run = 0;
                 break;
             case 1:
-                run = 0;
+                system("cls");
+                mostrar_agenda("Agenda.txt", file);
                 break;
             case 2:
-                run = 0;
+                modo_de_selecao();
                 break;
             case 3:
                 run = 0;
