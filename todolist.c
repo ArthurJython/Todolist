@@ -1,44 +1,46 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-
-#define limite 80
-
-typedef struct {
-    char data[limite];
-    char motivo[limite];
-} Formulário;
-
-void draw(const char* options) {
-    printf("%s", options);
-}
+#include "todolist.h"
 
 int main(void) {
-    const char* options =
-        "1 - Mostrar agenda\n"
-        "2 - Editar agenda\n"
-        "3 - Exclur agenda\n"
-        "0 - Sair\n";
     int run = 1;
     int n;
-    char entrada[limite/8];
+    char entrada[limite];
+    char* fim;
     
     while (run) {
         printf("Escolha uma opcao:\n");
         draw(options); 
         fgets(entrada, sizeof(entrada), stdin);
-        n = atoi(entrada);
-        if (n == 0) {
-            run = 0;
+        
+        // strtol() lê uma string e mostra se tem números ou não.
+        n = (int) strtol(entrada, &fim, 10);   
+        
+        if (fim == entrada)
+            n = -1;
+        switch(n) {
+            case -1:
+                system("cls");
+                printf("Escolha invalida :/\n");
+                break;
+            case 0:
+                run = 0;
+                break;
+            case 1:
+                run = 0;
+                break;
+            case 2:
+                run = 0;
+                break;
+            case 3:
+                run = 0;
+                break;
         }
         if (!run) {
             system("cls");
             break;
         }
-        else 
-            system("cls");
-            printf("Comando invalido :/\n");
-            continue;
     }
     /* Formulário Form;
     printf("Qual a data do agendamento?\n");
