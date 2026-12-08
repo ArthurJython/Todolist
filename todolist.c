@@ -1,23 +1,25 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <time.h>
 #include "todolist.h"
 
-void modo_de_selecao(void) {
-    char input[limite];
-    desenhar(selecao);
-    fgets(input, sizeof(input), stdin);
-}
+void limpar_agenda(const char *nome_arquivo);
 
-int main(void) {
+int carregar_ids(FILE* file, int ids[], int max_ids, int *ultimo_id);
+
+int id_existe(int ids[], int total, int procurado);
+
+void modo_de_selecao(FILE* file);
+
+int main(void) {    
+    FILE* file;
     int run = 1;
     int n;
     char entrada[limite];
     char* fim;
-    FILE* file;
-    
+    srand(time(NULL));
     while (run) {
-        printf("Escolha uma opcao:\n");
         desenhar(options); 
         fgets(entrada, sizeof(entrada), stdin);
         
@@ -26,10 +28,11 @@ int main(void) {
         
         if (fim == entrada)
             n = -1;
+            
         switch(n) {
             case -1:
                 system("cls");
-                printf("Escolha invalida :/\n");
+                printf("\nEscolha invalida :/\n\n");
                 break;
             case 0:
                 run = 0;
@@ -39,27 +42,111 @@ int main(void) {
                 mostrar_agenda("Agenda.txt", file);
                 break;
             case 2:
-                modo_de_selecao();
+                system("cls");
+                modo_de_selecao(file);
                 break;
             case 3:
-                run = 0;
+                system("cls");
+                limpar_agenda("Agenda.txt");
                 break;
         }
         if (!run) {
-            system("cls");
             break;
         }
     }
-    /* Formulário Form;
-    printf("Qual a data do agendamento?\n");
-    fgets(Form.data, sizeof(Form.data), stdin);
-    printf("Qual o motivo do agendamento?\n");
-    fgets(Form.motivo, sizeof(Form.motivo), stdin);
-    char info[limite*2];
-    sprintf(info, "%s%s", Form.data, Form.motivo);
-    FILE* file;
-    file = fopen("Agenda.txt", "w");
-    fputs(info, file);
-    fclose(file); */
     return 0;
+}
+
+void limpar_agenda(const char *nome_arquivo) {
+    FILE *f = fopen(nome_arquivo, "w"); // Abre zerando o conteúdo
+    if (f != NULL) {
+        fclose(f); // Fecha imediatamente, deixando o arquivo vazio
+        printf("\nAgenda limpa com sucesso!\n\n");
+    } else {
+        printf("\nErro ao tentar limpar a agenda.\n\n");
+    }
+}
+
+int carregar_ids(FILE* file, int ids[], int max_ids, int *ultimo_id) {
+    char linha[256];
+    int total = 0;
+    *ultimo_id = 0;
+    
+    rewind(file);
+    
+    while (fgets(linha, sizeof(linha), file) != NULL) {
+        int id_atual;
+        // sscanf procura o texto "ID: " seguido de um inteiro (%d) dentro de 'linha'
+        if (sscanf(linha, "ID: %d", &id_atual) == 1) {
+            if (total < max_ids) {
+                ids[total] = id_atual;
+                total++;
+            }
+            *ultimo_id = id_atual;
+        }
+    }
+    return total;
+}
+
+int id_existe(int ids[], int total, int procurado) {
+    for (int i = 0; i < total; i++) {
+        if (ids[i] == procurado) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void modo_de_selecao(FILE* file) {
+    Formulário info;
+    file = fopen(agenda, "a+");
+    if (file == NULL) {
+        printf("\nErro ao abrir a agenda!\n\n");
+        return;
+    } 
+    char input[limite];
+    int rodando = 1;
+    while(rodando) {
+        desenhar(selecao);
+        fgets(input, sizeof(input), stdin);
+        if (input && strncmp(input, "/add", 4) == 0) {
+            system("cls");
+            int ids[100];
+            int ultimo_id = 0;
+            int total = carregar_ids(file, ids, 100, &ultimo_id);
+
+            if (total >= 100) {
+                printf("\nAgenda cheia! Todos os IDs de 1 a 100 ja foram usados.\n\n");
+                break;
+            }
+
+            int num;
+            do {
+                num = (rand() % 100) + 1;
+            } while (id_existe(ids, total, num)); // Sorteia de novo se já existir
+            
+            sprintf(info.id, "%d", num);
+            printf("Qual a data?\n");
+            fgets(input, sizeof(input), stdin);
+            strcpy(info.data, input);
+            printf("Qual o motivo?\n");
+            fgets(input, sizeof(input), stdin);
+            strcpy(info.motivo, input);
+            fseek(file, 0, SEEK_END); 
+            fprintf(file, 
+                    "ID: %s\n"
+                    "DATA DE ENTREGA: %s"
+                    "MOTIVO: %s",
+                    info.id, info.data, info.motivo);
+            system("cls");
+            printf("\nDados adicionados na agenda!\n\n");
+            rewind(file);;
+        }
+        else if (input && strncmp(input, "/exit", 5) == 0) { 
+            system("cls");
+            rodando = 0;
+            // Volta para o menu principal 
+        }
+    }
+    fclose(file);
 }
